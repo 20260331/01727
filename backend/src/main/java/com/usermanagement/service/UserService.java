@@ -23,6 +23,13 @@ public class UserService {
     @Value("${app.default-password}")
     private String defaultPassword;
 
+    @jakarta.annotation.PostConstruct
+    private void validateDefaultPassword() {
+        if (defaultPassword == null || defaultPassword.trim().isEmpty()) {
+            throw new IllegalStateException("Default password must be configured and cannot be empty");
+        }
+    }
+
     public LoginResponse register(RegisterRequest request) {
         if (!request.getPassword().equals(request.getConfirmPassword())) {
             throw new RuntimeException("两次密码输入不一致");
@@ -123,8 +130,7 @@ public class UserService {
 
         User user = new User();
         user.setUsername(request.getUsername());
-        String password = request.getPassword() != null ? request.getPassword() : defaultPassword;
-        user.setPassword(passwordEncoder.encode(password));
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setNickname(request.getNickname() != null ? request.getNickname() : request.getUsername());
         user.setRole(User.Role.USER);
         user.setEnabled(true);
@@ -148,7 +154,11 @@ public class UserService {
             user.setEmail(request.getEmail());
         }
         if (request.getRole() != null) {
-            user.setRole(User.Role.valueOf(request.getRole()));
+            try {
+                user.setRole(User.Role.valueOf(request.getRole().toUpperCase()));
+            } catch (IllegalArgumentException e) {
+                throw new RuntimeException("无效的角色: " + request.getRole());
+            }
         }
         if (request.getEnabled() != null) {
             user.setEnabled(request.getEnabled());

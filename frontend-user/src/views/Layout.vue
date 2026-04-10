@@ -15,7 +15,7 @@
         <el-dropdown trigger="click" @command="handleCommand">
           <div class="user-info">
             <el-avatar :size="36" class="avatar">
-              {{ userStore.user?.nickname?.charAt(0) || 'U' }}
+              {{ userStore.user?.nickname?.trim().charAt(0) || userStore.user?.username?.trim().charAt(0) || 'U' }}
             </el-avatar>
             <span class="username">{{ userStore.user?.nickname }}</span>
             <el-icon class="arrow"><ArrowDown /></el-icon>
