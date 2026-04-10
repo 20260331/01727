@@ -18,6 +18,13 @@ public class JwtUtil {
     @Value("${jwt.expiration}")
     private Long expiration;
 
+    @jakarta.annotation.PostConstruct
+    public void validateSecret() {
+        if (secret == null || secret.isBlank()) {
+            throw new IllegalStateException("JWT_SECRET must be configured and cannot be empty");
+        }
+    }
+
     private SecretKey getSigningKey() {
         byte[] keyBytes = secret.getBytes(StandardCharsets.UTF_8);
         return Keys.hmacShaKeyFor(keyBytes);

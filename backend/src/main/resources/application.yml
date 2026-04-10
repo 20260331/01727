@@ -17,8 +17,10 @@ spring:
         format_sql: true
 
 jwt:
-  secret: ${JWT_SECRET:mySecretKeyForJWTTokenGenerationThatIsLongEnoughForHS256Algorithm}
+  secret: ${JWT_SECRET:}
   expiration: 86400000
 
 app:
-  default-password: 123456
+  default-password: ${DEFAULT_PASSWORD:}
+  cors:
+    allowed-origin-patterns: ${CORS_ALLOWED_ORIGIN_PATTERNS:http://localhost:{8080,8081,8082}}

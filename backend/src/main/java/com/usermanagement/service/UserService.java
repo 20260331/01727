@@ -23,6 +23,13 @@ public class UserService {
     @Value("${app.default-password}")
     private String defaultPassword;
 
+    @jakarta.annotation.PostConstruct
+    public void validateDefaultPassword() {
+        if (defaultPassword == null || defaultPassword.isBlank()) {
+            throw new IllegalStateException("DEFAULT_PASSWORD must be configured and cannot be empty");
+        }
+    }
+
     public LoginResponse register(RegisterRequest request) {
         if (!request.getPassword().equals(request.getConfirmPassword())) {
             throw new RuntimeException("两次密码输入不一致");
@@ -120,10 +127,13 @@ public class UserService {
         if (userRepository.existsByUsername(request.getUsername())) {
             throw new RuntimeException("用户名已存在");
         }
+        if (request.getPassword() == null || request.getPassword().isBlank()) {
+            throw new RuntimeException("密码不能为空");
+        }
 
         User user = new User();
         user.setUsername(request.getUsername());
-        String password = request.getPassword() != null ? request.getPassword() : defaultPassword;
+        String password = request.getPassword();
         user.setPassword(passwordEncoder.encode(password));
         user.setNickname(request.getNickname() != null ? request.getNickname() : request.getUsername());
         user.setRole(User.Role.USER);
