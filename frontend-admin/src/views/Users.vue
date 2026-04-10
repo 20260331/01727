@@ -17,7 +17,7 @@
           <template #default="{ row }">
             <div class="user-cell">
               <el-avatar :size="32" class="user-avatar">
-                {{ row.nickname?.charAt(0) || row.username?.charAt(0) }}
+                {{ getFirstLetter(row) }}
               </el-avatar>
               <span>{{ row.username }}</span>
             </div>
@@ -121,6 +121,12 @@ import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
 import api from '../api'
+
+const getFirstLetter = (row) => {
+  const nickFirst = row.nickname?.trim().charAt(0)
+  const userFirst = row.username?.trim().charAt(0)
+  return nickFirst || userFirst || 'U'
+}
 
 const users = ref([])
 const loading = ref(false)
