@@ -17,6 +17,7 @@ public class AdminUpdateUserRequest {
     @Size(max = 100, message = "邮箱长度不能超过100")
     private String email;
 
+    @Pattern(regexp = "^(USER|ADMIN)$", message = "角色只能是USER或ADMIN")
     private String role;
 
     private Boolean enabled;

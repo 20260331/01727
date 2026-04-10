@@ -17,7 +17,7 @@
           <template #default="{ row }">
             <div class="user-cell">
               <el-avatar :size="32" class="user-avatar">
-                {{ row.nickname?.charAt(0) || row.username?.charAt(0) }}
+                {{ (row.nickname && row.nickname.trim() ? row.nickname.trim().charAt(0) : '') || (row.username && row.username.trim() ? row.username.trim().charAt(0) : '') || 'U' }}
               </el-avatar>
               <span>{{ row.username }}</span>
             </div>
