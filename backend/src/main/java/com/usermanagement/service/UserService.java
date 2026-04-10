@@ -4,6 +4,7 @@ import com.usermanagement.dto.*;
 import com.usermanagement.entity.User;
 import com.usermanagement.repository.UserRepository;
 import com.usermanagement.security.JwtUtil;
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -22,6 +23,13 @@ public class UserService {
 
     @Value("${app.default-password}")
     private String defaultPassword;
+
+    @PostConstruct
+    public void init() {
+        if (defaultPassword == null || defaultPassword.isBlank()) {
+            throw new IllegalStateException("Default reset password must be configured via DEFAULT_RESET_PASSWORD environment variable");
+        }
+    }
 
     public LoginResponse register(RegisterRequest request) {
         if (!request.getPassword().equals(request.getConfirmPassword())) {
@@ -123,8 +131,7 @@ public class UserService {
 
         User user = new User();
         user.setUsername(request.getUsername());
-        String password = request.getPassword() != null ? request.getPassword() : defaultPassword;
-        user.setPassword(passwordEncoder.encode(password));
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setNickname(request.getNickname() != null ? request.getNickname() : request.getUsername());
         user.setRole(User.Role.USER);
         user.setEnabled(true);
@@ -148,7 +155,11 @@ public class UserService {
             user.setEmail(request.getEmail());
         }
         if (request.getRole() != null) {
-            user.setRole(User.Role.valueOf(request.getRole()));
+            try {
+                user.setRole(User.Role.valueOf(request.getRole()));
+            } catch (IllegalArgumentException e) {
+                throw new RuntimeException("无效的角色值，只允许 USER 或 ADMIN");
+            }
         }
         if (request.getEnabled() != null) {
             user.setEnabled(request.getEnabled());
